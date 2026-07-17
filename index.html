@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方块美学库 · MC 建筑美学收录站</title>
+<meta name="description" content="只收贴合原版审美、风格统一、不花哨的 Minecraft 建筑美学模组 / 材质 / 光影，数据经 Modrinth 官方 API 核实。">
+<style>
+  :root{
+    --bg:#f4f0e6; --paper:#fdfbf5; --ink:#2e2a24; --ink-soft:#6b645a;
+    --line:#e2dbc9; --moss:#5a7a3c; --moss-deep:#3f5a2a; --wood:#8a6a45;
+    --amber:#b98a3c; --sky:#5a7d9c; --card-shadow:0 1px 2px rgba(46,42,36,.06),0 8px 24px rgba(46,42,36,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;
+    background-image:radial-gradient(rgba(90,122,60,.05) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ===== 顶部导航 ===== */
+  nav.top{
+    position:sticky;top:0;z-index:50;background:rgba(244,240,230,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  .nav-inner{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:26px}
+  .logo{font-weight:800;font-size:17px;letter-spacing:.04em;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--moss-deep)}
+  .nav-links{display:flex;gap:4px;margin-left:auto}
+  .nav-links a{
+    text-decoration:none;color:var(--ink-soft);font-size:13.5px;padding:6px 13px;
+    border-radius:8px;transition:all .15s;
+  }
+  .nav-links a:hover{color:var(--moss-deep);background:rgba(90,122,60,.1)}
+  .nav-links a.active{color:#fff;background:var(--moss);font-weight:600}
+
+  /* ===== Hero ===== */
+  header{padding:80px 0 48px;text-align:center}
+  .badge{
+    display:inline-block;font-size:12px;letter-spacing:.28em;color:var(--moss-deep);
+    border:1px solid var(--moss);border-radius:999px;padding:4px 16px;margin-bottom:20px;
+    background:rgba(90,122,60,.08);
+  }
+  h1{font-size:clamp(34px,5vw,54px);font-weight:800;letter-spacing:.06em;line-height:1.25}
+  h1 .px{color:var(--moss-deep)}
+  .sub{margin:14px auto 0;color:var(--ink-soft);font-size:15px;max-width:640px}
+  .meta-bar{
+    margin:32px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;
+    font-size:13px;color:var(--ink-soft);
+  }
+  .meta-bar b{color:var(--moss-deep)}
+  .hero-cta{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .cta{
+    text-decoration:none;font-size:14px;font-weight:700;border-radius:10px;padding:11px 24px;transition:all .15s;
+  }
+  .cta.main{background:var(--moss);color:#fff}
+  .cta.main:hover{background:var(--moss-deep)}
+  .cta.ghost{border:1px solid var(--line);color:var(--ink-soft);background:var(--paper)}
+  .cta.ghost:hover{border-color:var(--moss);color:var(--moss-deep)}
+
+  /* ===== 搜索 ===== */
+  .search-row{display:flex;justify-content:center;margin:0 0 6px}
+  .search-box{position:relative;width:min(460px,100%)}
+  .search-box input{
+    width:100%;font-size:14px;padding:11px 40px 11px 16px;border-radius:999px;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);outline:none;transition:border-color .15s;
+  }
+  .search-box input:focus{border-color:var(--moss)}
+  .search-box .clear{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    border:none;background:none;color:var(--ink-soft);font-size:16px;cursor:pointer;display:none;
+  }
+  .search-hint{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:8px;min-height:20px}
+
+  /* ===== 区块通用 ===== */
+  section{padding:44px 0}
+  .sec-head{margin-bottom:22px}
+  .sec-kicker{font-size:12px;letter-spacing:.24em;color:var(--wood);font-weight:700}
+  h2{font-size:27px;font-weight:800;letter-spacing:.04em;margin-top:4px}
+  .sec-desc{color:var(--ink-soft);font-size:14px;max-width:680px;margin-top:6px}
+  .sec-note{
+    margin-top:12px;font-size:12.5px;color:var(--wood);background:rgba(138,106,69,.1);
+    border-left:3px solid var(--wood);border-radius:0 8px 8px 0;padding:8px 14px;max-width:680px;
+  }
+
+  /* ===== 筛选 + 卡片 ===== */
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .chip{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+    font-size:13px;padding:7px 18px;border-radius:999px;cursor:pointer;transition:all .18s;
+  }
+  .chip:hover{border-color:var(--moss);color:var(--moss-deep)}
+  .chip.on{background:var(--moss);border-color:var(--moss);color:#fff;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:24px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;
+    transition:transform .18s,box-shadow .18s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(46,42,36,.06),0 14px 34px rgba(46,42,36,.12)}
+  .card.hide{display:none}
+  .card-top{display:flex;gap:14px;align-items:flex-start}
+  .icon{
+    width:56px;height:56px;border-radius:12px;flex:none;image-rendering:pixelated;
+    border:1px solid var(--line);background:#eee7d6;object-fit:cover;
+  }
+  .name-cn{font-size:18px;font-weight:800}
+  .name-en{font-size:12.5px;color:var(--ink-soft);word-break:break-all}
+  .anchor-tag{
+    margin-left:auto;flex:none;font-size:11px;color:var(--amber);border:1px solid var(--amber);
+    border-radius:6px;padding:2px 8px;font-weight:700;letter-spacing:.05em;white-space:nowrap;
+  }
+  .anchor-tag.sky{color:var(--sky);border-color:var(--sky)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+  .tag{font-size:11.5px;background:rgba(90,122,60,.1);color:var(--moss-deep);border-radius:6px;padding:2px 9px;font-weight:600}
+  .tag.warm{background:rgba(138,106,69,.12);color:var(--wood)}
+  .tag.sky{background:rgba(90,125,156,.12);color:var(--sky)}
+  .desc{font-size:13.5px;color:var(--ink-soft)}
+  .stats{
+    margin:16px 0;padding:12px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:12.5px;
+  }
+  .stats dt{color:var(--ink-soft)}
+  .stats dd{font-weight:700}
+  .fresh-ok{color:var(--moss-deep)}
+  .fresh-warn{color:var(--amber)}
+  .links{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    font-size:12.5px;text-decoration:none;border-radius:8px;padding:7px 14px;font-weight:600;
+    border:1px solid var(--line);color:var(--ink-soft);transition:all .15s;
+  }
+  .btn.primary{background:var(--moss);border-color:var(--moss);color:#fff}
+  .btn.primary:hover{background:var(--moss-deep)}
+  .btn:not(.primary):hover{border-color:var(--moss);color:var(--moss-deep)}
+  .empty-tip{
+    display:none;text-align:center;color:var(--ink-soft);font-size:14px;padding:36px 0;
+    border:1.5px dashed var(--line);border-radius:14px;
+  }
+  .empty-tip.show{display:block}
+
+  /* ===== 图鉴 Tabs ===== */
+  .style-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .style-tab{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);cursor:pointer;
+    font-size:14px;font-weight:700;padding:10px 22px;border-radius:12px;transition:all .18s;
+  }
+  .style-tab:hover{border-color:var(--moss);color:var(--moss-deep)}
+  .style-tab.on{background:var(--moss);border-color:var(--moss);color:#fff}
+  .style-pane{display:none;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:28px;box-shadow:var(--card-shadow);}
+  .style-pane.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .style-pane h3{font-size:20px;font-weight:800}
+  .style-pane .style-sub{color:var(--ink-soft);font-size:13.5px;margin:4px 0 18px}
+  .style-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .style-cols h4{font-size:13px;color:var(--wood);letter-spacing:.12em;margin-bottom:10px;font-weight:800}
+  .combo{display:flex;flex-wrap:wrap;gap:6px}
+  .combo .tag{cursor:default}
+  .palette{display:flex;flex-direction:column;gap:8px}
+  .swatch{display:flex;align-items:center;gap:10px;font-size:13px}
+  .swatch .colors{display:flex}
+  .swatch .c{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.12)}
+  .swatch .c+.c{margin-left:-6px}
+  .swatch span{color:var(--ink-soft);font-size:12.5px}
+  .tips{font-size:13px;color:var(--ink-soft)}
+  .tips li{margin-left:18px;margin-bottom:4px}
+
+  /* ===== 待收录占位 ===== */
+  .soon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .soon{
+    border:1.5px dashed var(--line);border-radius:14px;padding:22px;background:rgba(253,251,245,.6);
+  }
+  .soon .emoji{font-size:22px}
+  .soon h3{font-size:15.5px;font-weight:800;margin:8px 0 4px}
+  .soon p{font-size:12.5px;color:var(--ink-soft)}
+  .soon .pill{
+    display:inline-block;margin-top:10px;font-size:11px;font-weight:700;color:var(--wood);
+    background:rgba(138,106,69,.12);border-radius:999px;padding:2px 10px;
+  }
+
+  /* ===== 来源标准 ===== */
+  .tier{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;box-shadow:var(--card-shadow);
+  }
+  .tier table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tier th{background:rgba(90,122,60,.1);color:var(--moss-deep);text-align:left;padding:12px 18px;font-size:13px}
+  .tier td{padding:12px 18px;border-top:1px solid var(--line);vertical-align:top;color:var(--ink-soft)}
+  .tier td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+  .tier td:nth-child(2){white-space:nowrap}
+  .rank{font-weight:800;padding:1px 8px;border-radius:6px;font-size:12px}
+  .r1{background:rgba(90,122,60,.16);color:var(--moss-deep)}
+  .r2{background:rgba(185,138,60,.16);color:var(--amber)}
+  .r3{background:rgba(107,100,90,.14);color:var(--ink-soft)}
+  .rules{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .rule{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13px;color:var(--ink-soft)}
+  .rule b{display:block;color:var(--moss-deep);margin-bottom:4px;font-size:13.5px}
+
+  footer{
+    margin-top:40px;padding:26px 0 40px;text-align:center;font-size:12.5px;color:var(--ink-soft);
+    border-top:1px solid var(--line);
+  }
+  footer code{background:rgba(90,122,60,.1);padding:1px 6px;border-radius:5px;font-size:12px}
+
+  /* ===== 回到顶部 ===== */
+  #toTop{
+    position:fixed;right:22px;bottom:22px;z-index:60;width:44px;height:44px;border-radius:12px;
+    border:1px solid var(--line);background:var(--paper);color:var(--moss-deep);font-size:18px;
+    cursor:pointer;box-shadow:var(--card-shadow);opacity:0;pointer-events:none;transition:all .2s;
+  }
+  #toTop.show{opacity:1;pointer-events:auto}
+  #toTop:hover{background:var(--moss);color:#fff;border-color:var(--moss)}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr}
+    header{padding:56px 0 34px}
+    .nav-links a{padding:6px 8px;font-size:12.5px}
+    .style-pane{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <a class="logo" href="#top">方块<span>美学库</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#mods">模组收录</a>
+      <a href="#packs">材质与光影</a>
+      <a href="#styles">建筑图鉴</a>
+      <a href="#standard">来源标准</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+  <header>
+    <div class="badge">MINECRAFT · BUILD AESTHETICS</div>
+    <h1>方块<span class="px">美学库</span></h1>
+    <p class="sub">一个只收「贴合原版审美、风格统一、不花哨」的 MC 建筑美学资料站<br>模组 / 材质光影 / 风格图鉴持续收录中，数据全部可复核</p>
+    <div class="hero-cta">
+      <a class="cta main" href="#mods">进入模组收录 →</a>
+      <a class="cta ghost" href="#styles">按风格找搭配</a>
+    </div>
+    <div class="meta-bar">
+      <span>已收录条目 <b>10</b></span>
+      <span>风格图鉴 <b>3</b></span>
+      <span>数据来源 <b>Modrinth API</b></span>
+      <span>核实日期 <b>2026-07-18</b></span>
+    </div>
+  </header>
+
+  <!-- ================= 搜索 ================= -->
+  <div class="search-row">
+    <div class="search-box">
+      <input id="search" type="text" placeholder="搜索条目：如 窗户 / 光影 / 纹理…" autocomplete="off">
+      <button class="clear" id="searchClear" title="清除">✕</button>
+    </div>
+  </div>
+  <div class="search-hint" id="searchHint"></div>
+
+  <!-- ================= 模组收录 ================= -->
+  <section id="mods">
+    <div class="sec-head">
+      <div class="sec-kicker">COLLECTION · 01</div>
+      <h2>模组收录</h2>
+      <p class="sec-desc">每条按统一模板登记：官方页面 → 加载器 → 游戏版本 → 下载量 → 最后更新 → 核实日期。下载只走一手渠道。</p>
+    </div>
+    <nav class="filters" id="filters">
+      <button class="chip on" data-f="all">全部</button>
+      <button class="chip" data-f="texture">方块纹理</button>
+      <button class="chip" data-f="exterior">门窗外装</button>
+      <button class="chip" data-f="interior">室内家具</button>
+      <button class="chip" data-f="detail">氛围细节</button>
+    </nav>
+    <main class="grid" id="grid"></main>
+    <div class="empty-tip" id="modsEmpty">没有匹配的模组条目，换个关键词试试。</div>
+  </section>
+
+  <!-- ================= 材质与光影 ================= -->
+  <section id="packs">
+    <div class="sec-head">
+      <div class="sec-kicker">COLLECTION · 02</div>
+      <h2>材质与光影</h2>
+      <p class="sec-desc">挑选原则只有一条：<b>不破坏原版色调</b>。光影只收"保留 MC 味道"的路线，材质只做质感和清晰度的加法。</p>
+      <div class="sec-note">备选未收录：BSL Shaders（Modrinth 约 2,540 万下载，数据真实但风格偏明亮鲜艳，与"不花哨"标准不符）；Stay True、Better Leaves 在 Modrinth 无官方页面，按来源一致性规则舍弃。</div>
+    </div>
+    <main class="grid" id="packGrid"></main>
+    <div class="empty-tip" id="packsEmpty">没有匹配的材质 / 光影条目，换个关键词试试。</div>
+  </section>
+
+  <!-- ================= 建筑图鉴 ================= -->
+  <section id="styles">
+    <div class="sec-head">
+      <div class="sec-kicker">COLLECTION · 03</div>
+      <h2>建筑参考图鉴</h2>
+      <p class="sec-desc">按风格给出「模组组合 + 配色 + 光影材质」的整套搭配方案，方案内条目均来自本站已收录内容。</p>
+    </div>
+    <div class="style-tabs" id="styleTabs">
+      <button class="style-tab on" data-s="cottage">🌿 乡村小屋</button>
+      <button class="style-tab" data-s="medieval">🏰 中世纪</button>
+      <button class="style-tab" data-s="japanese">🌸 现代日式</button>
+    </div>
+    <div id="stylePanes"></div>
+  </section>
+
+  <!-- ================= 待收录板块 ================= -->
+  <section id="soon">
+    <div class="sec-head">
+      <div class="sec-kicker">ROADMAP · 04</div>
+      <h2>待收录板块</h2>
+      <p class="sec-desc">站点骨架预留的后续板块，框架已定、内容待填。</p>
+    </div>
+    <div class="soon-grid">
+      <div class="soon">
+        <div class="emoji">🎨</div>
+        <h3>配色与材质搭配</h3>
+        <p>常用墙面 / 屋顶 / 地面的方块配色方案卡，附生存模式获取难度。</p>
+        <span class="pill">框架预留 · 待收录</span>
+      </div>
+      <div class="soon">
+        <div class="emoji">🛠️</div>
+        <h3>建筑工具</h3>
+        <p>Axiom、Litematica 等效率工具的入门指引与获取渠道（与装饰模组分库管理）。</p>
+        <span class="pill">框架预留 · 待收录</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 来源标准 ================= -->
+  <section id="standard">
+    <div class="sec-head">
+      <div class="sec-kicker">STANDARD · 05</div>
+      <h2>来源可靠性分级</h2>
+      <p class="sec-desc">保证全站数据来源可靠、口径一致的底层规则。</p>
+    </div>
+    <div class="tier">
+      <table>
+        <tr><th style="width:120px">来源</th><th style="width:110px">可信级</th><th>用途与规则</th></tr>
+        <tr>
+          <td>Modrinth</td><td><span class="rank r1">一手 · 首选</span></td>
+          <td>作者直发，API 可机器核实下载量 / 更新时间 / 支持版本。本站所有数字均来自 Modrinth API，核实于 2026-07-18。</td>
+        </tr>
+        <tr>
+          <td>CurseForge</td><td><span class="rank r1">一手 · 备选</span></td>
+          <td>老牌官方渠道，Macaw 系列等部分模组首发于此。Modrinth 缺条目时作为补充下载渠道。</td>
+        </tr>
+        <tr>
+          <td>MC百科 mcmod.cn</td><td><span class="rank r2">二手 · 仅查资料</span></td>
+          <td>查中文译名、汉化状态与玩法介绍。<b>不提供下载跳转依据</b>，安装包仍从上面两个一手渠道获取。</td>
+        </tr>
+        <tr>
+          <td>转载站 / 网盘</td><td><span class="rank r3">不收录</span></td>
+          <td>版本滞后、夹带风险高，任何情况下不作为来源。</td>
+        </tr>
+      </table>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>风格门槛</b>贴合原版（Vanilla+）审美，不收写实材质、不收光污染向特效模组。</div>
+      <div class="rule"><b>活跃度门槛</b>近 12 个月内有更新；超过则标注「停更观察」，Chipped 即属此类但生态成熟仍收录。</div>
+      <div class="rule"><b>可核实门槛</b>必须能在 Modrinth 或 CurseForge 查到官方页面，数据可被 API / 页面复核。</div>
+      <div class="rule"><b>一致性门槛</b>同一字段统一口径：下载量以 Modrinth 为准，版本号保留官方原始写法。</div>
+    </div>
+  </section>
+
+  <footer>
+    方块美学库 · 数据核实于 <code>2026-07-18</code> via Modrinth API · 仅收录建筑装饰向 Vanilla+ 内容<br>
+    下次复核建议：2026-08-18（每月一次，重点检查「停更观察」条目） · 本站为静态页面，可部署于 GitHub Pages
+  </footer>
+</div>
+
+<button id="toTop" title="回到顶部">↑</button>
+
+<script>
+/* ================= 数据 ================= */
+const MODS = [
+  {
+    cn:"Chipped", en:"chipped", anchor:true, cat:["texture"],
+    icon:"https://cdn.modrinth.com/data/BAscRYKm/4faa514b4824672a0877d026bcd5a94bc8aad985_96.webp",
+    tags:["方块纹理","打底主力","生存友好"],
+    desc:"建筑党第一块基石：为原版方块提供上万种纹理变体，用工匠台现场切换，中世纪城堡到现代小屋都能统一风格。本库的收录基准条目。",
+    downloads:"约 1,913 万", loaders:"Fabric / Forge / NeoForge",
+    versions:"1.19.2 – 1.21.1", updated:"2024-10-15", fresh:"warn", freshText:"停更观察 · 生态成熟",
+    modrinth:"https://modrinth.com/mod/chipped",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/chipped",
+    wiki:"https://search.mcmod.cn/s?key=Chipped"
+  },
+  {
+    cn:"Macaw 全家桶", en:"Macaw's Suite（Windows / Doors / Roofs / Fences / Furniture / Lights / Trapdoors / Bridges）", anchor:false, cat:["exterior","interior"],
+    icon:"https://cdn.modrinth.com/data/C7I0BCni/7eb5e7816f887154e69a4001bee5bcc143242b32_96.webp",
+    tags:["门窗外装","屋顶","同风格全家桶"],
+    desc:"建房子的事实标准：窗户（百叶/窗帘）、门、屋顶、栅栏围墙、活板门、桥梁、灯、家具共 8 个模组，风格完全一致，按需装取。单体下载 310 万 – 935 万。",
+    downloads:"合计约 4,484 万", loaders:"Fabric / Forge / NeoForge",
+    versions:"1.20.x – 26.2", updated:"2026-06-20", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/mod/macaws-windows",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/macaws-windows",
+    wiki:"https://search.mcmod.cn/s?key=Macaw"
+  },
+  {
+    cn:"Supplementaries", en:"supplementaries", anchor:false, cat:["detail"],
+    icon:"https://cdn.modrinth.com/data/fFEIiSDQ/e9f5f66fa3b67e54acb91258a1428d68311c58bc_96.webp",
+    tags:["氛围细节","功能装饰","路牌风铃"],
+    desc:"让房子「有人住」的细节之王：吊牌、花盆、风铃、壁灯、风向标、罐子……每件都带小功能，克制不喧宾夺主，Vanilla+ 教科书级设计。",
+    downloads:"约 2,274 万", loaders:"Fabric / Forge / NeoForge",
+    versions:"1.19.2 – 1.21.1", updated:"2026-07-17", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/mod/supplementaries",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/supplementaries",
+    wiki:"https://search.mcmod.cn/s?key=Supplementaries"
+  },
+  {
+    cn:"Handcrafted", en:"handcrafted", anchor:false, cat:["interior"],
+    icon:"https://cdn.modrinth.com/data/pJmCFF0p/e89faefc522d601db2a5fd70136f37ef7ce18569.png",
+    tags:["室内家具","温馨向","软装"],
+    desc:"官方口号就是「让房子变成家」：桌椅、床铺、沙发、柜架等一整套软装，模型精细但色调克制，和 Macaw 家具互补不冲突。",
+    downloads:"约 2,183 万", loaders:"Fabric / Forge / NeoForge",
+    versions:"1.20 – 1.21.1", updated:"2025-03-22", fresh:"ok", freshText:"正常维护",
+    modrinth:"https://modrinth.com/mod/handcrafted",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/handcrafted",
+    wiki:"https://search.mcmod.cn/s?key=Handcrafted"
+  },
+  {
+    cn:"Rechiseled", en:"rechiseled", anchor:false, cat:["texture"],
+    icon:"https://cdn.modrinth.com/data/B0g2vT6l/b3d1c0f2ed2ec55eed1d6cd59c3ceb8f23b6eba3_96.webp",
+    tags:["方块纹理","连接纹理","墙面神器"],
+    desc:"凿子类模组的进化版：变体自带 connected textures，大面积铺墙面、地面时纹理自动连成片，没有重复感。与 Chipped 有官方联动模组。",
+    downloads:"约 632 万", loaders:"Fabric / Forge / NeoForge / Quilt",
+    versions:"1.20.x – 26.2", updated:"2026-07-08", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/mod/rechiseled",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/rechiseled",
+    wiki:"https://search.mcmod.cn/s?key=Rechiseled"
+  },
+  {
+    cn:"Twigs", en:"twigs", anchor:false, cat:["texture","detail"],
+    icon:"",
+    tags:["大地色系","乡村自然","建材补充"],
+    desc:"补原版缺的大地色建材：鹅卵石变体、泥土砖、竹木、苔藓砖……做乡村小屋、庭院、自然风聚落时几乎无可替代。",
+    downloads:"约 663 万", loaders:"Fabric / Forge / NeoForge",
+    versions:"1.19.1 – 1.21.1", updated:"2026-06-03", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/mod/twigs",
+    cf:"https://www.curseforge.com/minecraft/mc-mods/twigs",
+    wiki:"https://search.mcmod.cn/s?key=Twigs"
+  }
+];
+
+const PACKS = [
+  {
+    cn:"Complementary Reimagined", en:"complementary-reimagined", anchor:true, anchorText:"光影首选", type:"光影",
+    icon:"https://cdn.modrinth.com/data/HVnmMxH1/79cb7c8123bbc54945305b2ebad6b8881efdf5f8_96.webp",
+    tags:["光影","保留原版色调","Iris / OptiFine"],
+    desc:"官方理念就是「以顶级画质保留 MC 本来的元素」：柔和光影、克制反射，不改成写实风。全站光影品类的收录基准。",
+    downloads:"约 5,672 万", loaders:"Iris / OptiFine",
+    versions:"1.8 – 26.2", updated:"2026-05-21", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/shader/complementary-reimagined",
+    wiki:"https://search.mcmod.cn/s?key=Complementary"
+  },
+  {
+    cn:"Faithful 32x", en:"faithful-32x", anchor:false, type:"材质包",
+    icon:"https://cdn.modrinth.com/data/w0TnApzs/e8403d1fb2f55321ae74402c1e8c90a3a5670856.png",
+    tags:["材质包","原版高清化","双分辨率"],
+    desc:"最老牌的原版高清化材质：图案一笔不改，只把分辨率提到 32x，截图清晰度显著提升又不破坏配色体系。",
+    downloads:"约 392 万", loaders:"原版直接加载",
+    versions:"1.6 – 26.2", updated:"2026-06-19", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/resourcepack/faithful-32x",
+    wiki:"https://search.mcmod.cn/s?key=Faithful"
+  },
+  {
+    cn:"Dramatic Skys", en:"dramatic-skys", anchor:false, type:"材质包",
+    icon:"https://cdn.modrinth.com/data/2YyNMled/75af81c8e31ad9b2848bff6fc40c9d7232f3c3b0_96.webp",
+    tags:["材质包","天空替换","叠加包"],
+    desc:"只换天空的轻量叠加包：HD 云层、日出日落与星空，建筑截图的氛围感提升最明显，且不碰任何方块纹理。",
+    downloads:"约 940 万", loaders:"原版直接加载",
+    versions:"1.8 – 26.2", updated:"2026-06-29", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/resourcepack/dramatic-skys",
+    wiki:"https://search.mcmod.cn/s?key=Dramatic Skys"
+  },
+  {
+    cn:"Fresh Animations", en:"fresh-animations", anchor:false, type:"材质包",
+    icon:"https://cdn.modrinth.com/data/50dA9Sha/3132c10e9e3c73fde9799720fd3da5561071708c_96.webp",
+    tags:["材质包","生物动画","宣传片质感"],
+    desc:"让生物动起来像官方宣传片：村民眨眼、动物摆尾、僵尸蹒跚。不动方块与配色，是「住着舒服」的最后一层氛围。",
+    downloads:"约 3,948 万", loaders:"原版直接加载（建议搭配 ETF/EMF）",
+    versions:"1.17 – 26.2", updated:"2026-04-01", fresh:"ok", freshText:"活跃维护",
+    modrinth:"https://modrinth.com/resourcepack/fresh-animations",
+    wiki:"https://search.mcmod.cn/s?key=Fresh Animations"
+  }
+];
+
+const STYLES = {
+  cottage:{
+    name:"🌿 乡村小屋",
+    sub:"温暖大地色、小尺度、与自然环境融合 —— 新手友好度最高的入门风格。",
+    combo:["Twigs","Macaw 窗户 / 屋顶","Supplementaries","Handcrafted","Chipped"],
+    palette:[
+      {colors:["#b58d5a","#8a6a45"],text:"橡木 / 云杉 —— 框架与地板"},
+      {colors:["#9a9a8f","#7d8471"],text:"圆石 / 苔石 —— 墙基与烟囱"},
+      {colors:["#c8b88a","#a89868"],text:"干草块 / 竹 —— 屋顶点缀"}
+    ],
+    shader:"Complementary Reimagined + Dramatic Skys",
+    tips:["用 Twigs 的鹅卵石变体铺小径，比原版圆石更柔和","Macaw 的百叶窗是小屋的灵魂，必选"," Supplementaries 的风铃挂屋檐下，细节感拉满"]
+  },
+  medieval:{
+    name:"🏰 中世纪",
+    sub:"石材为主、深木点缀、强调体量和重复结构 —— 需要大面积墙面解决方案。",
+    combo:["Chipped","Rechiseled","Macaw 门 / 栅栏 / 桥梁","Supplementaries"],
+    palette:[
+      {colors:["#6f6f75","#585860"],text:"石砖 / 深板岩 —— 主体墙面"},
+      {colors:["#4a3628","#5d4634"],text:"深色橡木 —— 梁架与窗框"},
+      {colors:["#7a4a3a","#8f5b47"],text:"红砖 / 陶瓦 —— 屋顶与塔楼"}
+    ],
+    shader:"Complementary Reimagined + Faithful 32x",
+    tips:["Rechiseled 的连接纹理是城堡大面积石墙的救星","Macaw 的桥梁 + 栅栏做城墙垛口，比例刚好","吊灯用 Supplementaries 的壁灯系列，比火把高级"]
+  },
+  japanese:{
+    name:"🌸 现代日式",
+    sub:"留白、浅木、直线构图 —— 克制风格的极致，模组用得少而精。",
+    combo:["Macaw 门（障子门）/ 窗户","Handcrafted","Supplementaries","Chipped"],
+    palette:[
+      {colors:["#e8e2d4","#f4f0e6"],text:"石英 / 白色混凝土 —— 墙面留白"},
+      {colors:["#d4b48a","#c2a276"],text:"白桦 / 樱花木 —— 地板与格栅"},
+      {colors:["#4e4a44","#6b645a"],text:"深板岩瓦 —— 屋顶压边"}
+    ],
+    shader:"Complementary Reimagined + Dramatic Skys",
+    tips:["Macaw's Doors 里有现成的障子门（shoji），日式必备","室内只放 Handcrafted 矮桌 + 坐垫，少即是多","屋檐做深出挑，用 Chipped 的深色板材收边"]
+  }
+};
+
+/* ================= 渲染卡片 ================= */
+function cardHTML(m){
+  return `
+    <article class="card" data-cat="${(m.cat||[]).join(' ')}" data-search="${(m.cn+' '+m.en+' '+m.tags.join(' ')+' '+m.desc).toLowerCase()}">
+      <div class="card-top">
+        ${m.icon ? `<img class="icon" src="${m.icon}" alt="${m.en}" loading="lazy" onerror="this.style.display='none'">`
+                 : `<div class="icon" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--moss-deep);font-size:22px">${m.cn[0]}</div>`}
+        <div>
+          <div class="name-cn">${m.cn}</div>
+          <div class="name-en">${m.en}</div>
+        </div>
+        ${m.anchor ? `<span class="anchor-tag${m.anchorText?' sky':''}">${m.anchorText||'收录基准'}</span>` : ''}
+      </div>
+      <div class="tags">${m.tags.map((t,i)=>`<span class="tag${i===0?(m.type?' sky':' warm'):''}">${t}</span>`).join('')}</div>
+      <p class="desc">${m.desc}</p>
+      <dl class="stats">
+        <div><dt>Modrinth 下载</dt><dd>${m.downloads}</dd></div>
+        <div><dt>最后更新</dt><dd class="${m.fresh==='ok'?'fresh-ok':'fresh-warn'}">${m.updated}</dd></div>
+        <div><dt>${m.type?'运行方式':'加载器'}</dt><dd>${m.loaders}</dd></div>
+        <div><dt>游戏版本</dt><dd>${m.versions}</dd></div>
+        <div><dt>维护状态</dt><dd class="${m.fresh==='ok'?'fresh-ok':'fresh-warn'}">${m.freshText}</dd></div>
+        <div><dt>核实日期</dt><dd>2026-07-18</dd></div>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="${m.modrinth}" target="_blank" rel="noopener">Modrinth</a>
+        ${m.cf ? `<a class="btn" href="${m.cf}" target="_blank" rel="noopener">CurseForge</a>` : ''}
+        <a class="btn" href="${m.wiki}" target="_blank" rel="noopener">MC百科</a>
+      </div>
+    </article>`;
+}
+document.getElementById('grid').innerHTML = MODS.map(cardHTML).join('');
+document.getElementById('packGrid').innerHTML = PACKS.map(cardHTML).join('');
+
+/* ================= 图鉴 ================= */
+function stylePaneHTML(key, s, on){
+  return `
+  <div class="style-pane${on?' on':''}" data-pane="${key}">
+    <h3>${s.name}</h3>
+    <p class="style-sub">${s.sub}</p>
+    <div class="style-cols">
+      <div>
+        <h4>模组组合</h4>
+        <div class="combo">${s.combo.map(c=>`<span class="tag warm">${c}</span>`).join('')}</div>
+        <h4 style="margin-top:18px">光影材质</h4>
+        <div class="combo"><span class="tag sky">${s.shader}</span></div>
+      </div>
+      <div>
+        <h4>配色方案</h4>
+        <div class="palette">
+          ${s.palette.map(p=>`<div class="swatch"><span class="colors">${p.colors.map(c=>`<span class="c" style="background:${c}"></span>`).join('')}</span><span>${p.text}</span></div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <h4>建造要点</h4>
+        <ul class="tips">${s.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      </div>
+    </div>
+  </div>`;
+}
+document.getElementById('stylePanes').innerHTML =
+  Object.entries(STYLES).map(([k,s],i)=>stylePaneHTML(k,s,i===0)).join('');
+
+document.getElementById('styleTabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.style-tab'); if(!btn) return;
+  document.querySelectorAll('.style-tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.style-pane').forEach(p=>{
+    p.classList.toggle('on', p.dataset.pane===btn.dataset.s);
+  });
+});
+
+/* ================= 分类筛选 ================= */
+document.getElementById('filters').addEventListener('click', e=>{
+  const btn = e.target.closest('.chip'); if(!btn) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  applyFilters();
+});
+
+/* ================= 搜索 ================= */
+const searchInput = document.getElementById('search');
+const searchClear = document.getElementById('searchClear');
+const searchHint = document.getElementById('searchHint');
+searchInput.addEventListener('input', applyFilters);
+searchClear.addEventListener('click', ()=>{ searchInput.value=''; applyFilters(); searchInput.focus(); });
+
+function applyFilters(){
+  const f = document.querySelector('.chip.on').dataset.f;
+  const q = searchInput.value.trim().toLowerCase();
+  searchClear.style.display = q ? 'block' : 'none';
+  let shown = 0;
+  [['grid','modsEmpty',true],['packGrid','packsEmpty',false]].forEach(([gid,eid,useChip])=>{
+    let count = 0;
+    document.querySelectorAll('#'+gid+' .card').forEach(card=>{
+      const okChip = !useChip || f==='all' || card.dataset.cat.includes(f);
+      const okSearch = !q || card.dataset.search.includes(q);
+      const ok = okChip && okSearch;
+      card.classList.toggle('hide', !ok);
+      if(ok) count++;
+    });
+    document.getElementById(eid).classList.toggle('show', count===0);
+    shown += count;
+  });
+  searchHint.textContent = q ? `找到 ${shown} 条与「${searchInput.value.trim()}」相关的条目` : '';
+}
+
+/* ================= 滚动高亮导航 ================= */
+const sections = ['mods','packs','styles','standard'];
+const navA = document.querySelectorAll('#navLinks a');
+window.addEventListener('scroll', ()=>{
+  let current = '';
+  sections.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && el.getBoundingClientRect().top <= 120) current = id;
+  });
+  navA.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+current));
+  document.getElementById('toTop').classList.toggle('show', window.scrollY > 600);
+}, {passive:true});
+
+document.getElementById('toTop').addEventListener('click', ()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>

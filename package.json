@@ -1,0 +1,9 @@
+{
+  "name": "mc-aesthetic-mods",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MC 方块美学库 · 建筑装饰模组收录页",
+  "scripts": {
+    "dev": "node server.js"
+  }
+}
